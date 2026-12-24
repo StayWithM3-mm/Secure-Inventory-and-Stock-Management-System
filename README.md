@@ -88,13 +88,6 @@ docker compose ps
 
 Open **`https://localhost`** in your browser.
 
-### Default Seeded Accounts (when `SEED_DEMO_DATA=true` in `.env`)
-
-| Role | Email | Default Password | Scope |
-|---|---|---|---|
-| **Admin** | `admin@secureinv.local` | `Admin@SecureInv2026!` | Full access |
-| **Manager** | `manager@secureinv.local` | `Manager@SecureInv2026!` | All warehouses, products, suppliers, approvals |
-| **Staff** | `staff@secureinv.local` | `Staff@SecureInv2026!` | Assigned warehouse (`WH-KL`) only |
 
 ### Security Verification
 
