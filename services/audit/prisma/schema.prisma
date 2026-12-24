@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid())
+  timestamp  DateTime @default(now())
+  service    String
+  action     String
+  severity   String   @default("INFO")
+  actorId    String?  @map("actor_id")
+  actorEmail String?  @map("actor_email")
+  actorRole  String?  @map("actor_role")
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  ipAddress  String?  @map("ip_address")
+  details    Json?
+
+  @@index([timestamp(sort: Desc)])
+  @@index([service])
+  @@index([severity])
+  @@index([action])
+  @@index([actorEmail])
+  @@map("events")
+}

@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Document {
+  id              String   @id @default(uuid())
+  originalName    String   @map("original_name")
+  storedFilename  String   @unique @map("stored_filename")
+  mimeType        String   @map("mime_type")
+  sizeBytes       Int      @map("size_bytes")
+  documentType    String   @map("document_type")
+  warehouseId     String   @map("warehouse_id")
+  warehouseLabel  String   @map("warehouse_label")
+  referenceCode   String?  @map("reference_code")
+  sha256Hash      String   @map("sha256_hash")
+  uploadedBy      String   @map("uploaded_by")
+  uploadedByEmail String   @map("uploaded_by_email")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([warehouseId])
+  @@index([createdAt(sort: Desc)])
+  @@map("documents")
+}
