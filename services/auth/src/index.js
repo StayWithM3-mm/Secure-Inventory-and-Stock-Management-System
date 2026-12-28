@@ -482,6 +482,14 @@ app.post('/api/auth/login', loginRateLimiter, async (req, res, next) => {
       data: { failedLoginAttempts: 0, lockedUntil: null },
     });
 
+    // Defensive cleanup: revoke any previous session cookie sent with this login request
+    const previousRawToken = req.cookies && req.cookies.sid;
+    if (typeof previousRawToken === 'string' && previousRawToken.length > 0) {
+      await prisma.session
+        .deleteMany({ where: { tokenHash: hashToken(previousRawToken) } })
+        .catch(() => {});
+    }
+
     const rawToken = crypto.randomBytes(32).toString('hex');
     const csrfToken = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(now.getTime() + ABSOLUTE_TIMEOUT_MS);

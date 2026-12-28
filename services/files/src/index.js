@@ -370,21 +370,28 @@ app.post(
       await fs.mkdir(UPLOAD_DIR, { recursive: true });
       await fs.writeFile(destinationPath, req.file.buffer, { mode: 0o600 });
 
-      const doc = await prisma.document.create({
-        data: {
-          originalName: validation.safeDisplayName,
-          storedFilename,
-          mimeType: validation.canonicalMime,
-          sizeBytes: req.file.buffer.length,
-          documentType,
-          warehouseId,
-          warehouseLabel: `${warehouse.code} - ${warehouse.name}`,
-          referenceCode: referenceCode || null,
-          sha256Hash,
-          uploadedBy: req.user.id,
-          uploadedByEmail: req.user.email,
-        },
-      });
+      let doc;
+      try {
+        doc = await prisma.document.create({
+          data: {
+            originalName: validation.safeDisplayName,
+            storedFilename,
+            mimeType: validation.canonicalMime,
+            sizeBytes: req.file.buffer.length,
+            documentType,
+            warehouseId,
+            warehouseLabel: `${warehouse.code} - ${warehouse.name}`,
+            referenceCode: referenceCode || null,
+            sha256Hash,
+            uploadedBy: req.user.id,
+            uploadedByEmail: req.user.email,
+          },
+        });
+      } catch (dbErr) {
+        // Defensive cleanup: remove the written file if DB metadata insert fails
+        await fs.unlink(destinationPath).catch(() => {});
+        throw dbErr;
+      }
 
       await emitAudit({
         action: 'FILE_UPLOADED',
@@ -532,6 +539,9 @@ app.use((_req, res) => {
 });
 
 app.use((err, _req, res, _next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Malformed JSON payload' });
+  }
   console.error('[files-service] Unhandled error:', err && err.message ? err.message : 'unknown');
   return res.status(500).json({ error: 'Internal server error' });
 });

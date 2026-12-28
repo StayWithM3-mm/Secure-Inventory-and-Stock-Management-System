@@ -96,6 +96,7 @@ server {
     # Internal auth_request subrequest to Auth Service
     location = /_auth_verify {
         internal;
+        client_max_body_size 6m;
         proxy_pass http://auth-service:3001/internal/verify;
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";
